@@ -60,6 +60,7 @@ local sheets_icon = baseDir .. "sheets.svg"
 local tenacity_icon = baseDir .. "tenacity.svg"
 local ntfy_icon = baseDir .. "ntfy.svg"
 local komai_icon = baseDir .. "komai.svg"
+local quake_icon = baseDir .. "quake-gold.svg"
 
 -- LUCI4 ICON THEME
 local icons = {
@@ -106,6 +107,7 @@ local icons = {
     tenacity = tenacity_icon,
     ntfy = ntfy_icon,
     komai = komai_icon,
+    quake = quake_icon
 }
 -- END LUCI4 Icon Theme
 return icons

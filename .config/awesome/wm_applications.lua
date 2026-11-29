@@ -32,6 +32,7 @@ local modkey = "Mod4"
 local homeDir = os.getenv("HOME")
 local appImageDir = homeDir .. "/apps/"
 local komai = require("applications.komai")
+local scratchpad = require("applications.scratchpad")
 
 local browser = {
     command = browserCmd,
@@ -462,10 +463,13 @@ local applications = {
         favourite = true
     },
     terminalQuake = {
-        label = "Kitty Quake Terminal",
-        class = "kitty-quick-access",
+        label = "Quake Terminal",
+        class = "stscratch",
         command = {
-            command = "kitten quick-access-terminal",
+            command = function ()
+                scratchpad.toggleScratch()
+            end,
+            -- command = "kitten quick-access-terminal",
             description = "Open a Quake-style terminal",
             group = groupLauncher,
             shell = false,
@@ -475,7 +479,16 @@ local applications = {
             }
         },
         subGroup = subGroup.terminals,
-        icon = icons.kitty,
+        properties = {
+            floating = true,
+            --width = 800,
+            --height = 600,
+            maximized_vertical = false,
+            maximized_horizontal = false,
+            maximized = false,
+            windowPlacement = placement.top_left
+        },
+        icon = icons.quake,
         favourite = false
     },
     editor = {

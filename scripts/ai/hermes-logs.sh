@@ -10,6 +10,7 @@ mkdir -p /mnt/lucie/hermes/syslogs
 journalctl -p err --since=-24h --no-pager > /mnt/lucie/hermes/syslogs/errors-24h.log
 journalctl -b -1 -p warning --no-pager > /mnt/lucie/hermes/syslogs/journal-prev-boot.log 2>/dev/null || true
 cp /tmp/awesome.log /mnt/lucie/hermes/syslogs/awesome.log
+cp /tmp/komai.log /mnt/lucie/hermes/syslogs/komai.log
 cp /tmp/picom.log /mnt/lucie/hermes/syslogs/picom.log
 
 
@@ -22,7 +23,7 @@ fi
 #
 # One-shot mode (recommended for scripts/ cron jobs). Runs without outpyt 
 # except for the final summary. $question not used.
-podman exec hermes hermes -z "Run the log-analysis skill" -s log-analysis
+podman exec hermes hermes --oneshot "Run the log-analysis skill" --skills log-analysis --model lightning
 
 # Interactive chat mode. $question not used.
 # podman exec hermes hermes chat -s log-analysis
