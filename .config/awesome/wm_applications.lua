@@ -37,7 +37,7 @@ local scratchpad = require("applications.scratchpad")
 local browser = {
     command = browserCmd,
     description = "Open browser",
-    group = groupLuci4,
+    group = groupLauncher,
     shell = false,
     keyBinding = {
         key1 = { modkey },
@@ -47,21 +47,11 @@ local browser = {
 local fileBrowser = {
     command = homeDir .. "/scripts/wm_common/start_filemanager.sh",
     description = "Open file browser",
-    group = groupLuci4,
+    group = groupLauncher,
     shell = true,
     keyBinding = {
         key1 = { modkey },
         key2 = "e"
-    }
-}
-local kittyArchDistrobox =  {
-    command = homeDir .. "/scripts/wm_common/start_kitty_distrobox.sh",
-    description = "Open Kitty Terminal in Arch Distrobox container",
-    group = groupLuci4,
-    shell = true,
-    keyBinding = {
-        key1 =  { modkey, },
-        key2 = "c"
     }
 }
 local kittyArchDistroboxIsolated =  {
@@ -73,7 +63,7 @@ local kittyArchDistroboxIsolated =  {
 local androidStudio = {
     command = "android-studio",
     description = "Open Android Studio",
-    group = groupLuci4,
+    group = groupLauncher,
     shell = false,
     keyBinding = {
         key1 =  { modkey },
@@ -499,14 +489,6 @@ local applications = {
         icon = icons.neoVim,
         favourite = true
     },
-    kittyArchDistrobox = {
-        label = "Kitty Arch",
-        class = "kitty",
-        command = kittyArchDistrobox,
-        subGroup = subGroup.terminals,
-        icon = icons.kittyArch,
-        favourite = false
-    },
     kittyArchDistroboxIsolated = {
         label = "Kitty Isolated",
         class = "kitty",
@@ -652,11 +634,11 @@ local applications = {
         command = {
             command = "keepassxc",
             description = "Password manager",
-            group = groupLuci4,
+            group = groupLauncher,
             shell = false,
             keyBinding = {
-                key1 =  { modkey, "Shift" },
-                key2 = "x"
+                key1 =  { modkey, },
+                key2 = "v"
             }
         },
         subGroup = subGroup.utils,
@@ -815,7 +797,7 @@ local applications = {
         command = {
             command = "nheko",
             description = "Nheko Matrix messenger",
-            group = groupLuci4,
+            group = groupLauncher,
             shell = false,
             --keyBinding = {
             --    key1 =  { modkey },
@@ -839,9 +821,9 @@ local applications = {
         command = {
             command = function ()
                 komai.summon()
-            end, --appImageDir .. "Komai.AppImage",
+            end,
             description = "Komai Matrix messenger",
-            group = groupLuci4,
+            group = groupLauncher,
             shell = false,
             keyBinding = {
                 key1 =  { modkey },
@@ -1084,7 +1066,7 @@ local applications = {
         command = {
             command = homeDir .. "/apps/Luakit",
             description = "Luakit browser",
-            group = groupLuci4,
+            group = groupLauncher,
             shell = false,
             keyBinding = {
                 key1 = { modkey, "Shift" },

@@ -5,6 +5,14 @@ local scratchClass  = "stscratch"
 local scratchClient = nil
 local spawning      = false
 
+local termCols = 140
+local termRows = 34
+local SCRATCH_CMD = {
+    "st", "-c", scratchClass,
+    "-g", termCols .. "x" .. termRows,
+    "-e", "tmux", "new", "-A", "-s", "quake",
+}
+
 local function isScratch(c)
     return c.class == scratchClass
 end
@@ -39,7 +47,8 @@ local function toggleScratch()
             single_shot = true,
             callback    = function() spawning = false end,
         }
-        awful.spawn("st -c " .. scratchClass .. " -g 140x34")
+        awful.spawn(SCRATCH_CMD)
+        -- awful.spawn("st -c " .. scratchClass .. " -g 140x34")
         return
     end
 
