@@ -1,14 +1,14 @@
 # --- aliases for both interactive and non interactive shell
 aliases["backup"] = str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'backup.sh')
-aliases["share"] = str(Paths.SCRIPTS_DIR / 'share.sh --ntfy -p')
-aliases["sharesec"] = str(Paths.SCRIPTS_DIR / 'share.sh --ntfy --secret -p')
+aliases["share"] = str(Paths.SCRIPTS_DIR / 'share.sh --ntfy -l -p')
+aliases["sharesec"] = str(Paths.SCRIPTS_DIR / 'share.sh --ntfy -l --secret -p')
 aliases["sharemega"] = str(Paths.SCRIPTS_DIR / 'share.sh -m --ntfy --secret -p')
 aliases["passgen"] = str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'passgen_wrapper.sh')
 aliases["unzip"] = str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'unzip.sh')
 aliases["reaper"] = str(Paths.WM_COMMON_SCRIPTS_DIR / 'start_reaper.sh')
-aliases["mlb-scores"] = 'python3 ' + str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'SportsFetch/sports.py') + ' mlb scores && python3 ' + str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'SportsFetch/sports.py') + ' mlb scores --last 2'
-aliases["mlb-standings"] = 'python3 ' + str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'SportsFetch/sports.py') + ' mlb standings'
-aliases["nhl-scores"] = 'python3 ' + str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'SportsFetch/sports.py') + ' nhl scores && python3 ' + str(Paths.SHELL_COMMON_SCRIPTS_DIR / 'SportsFetch/sports.py') + ' nhl scores --last 2'
+
+# ntfy executable already present in .local/bin/ntfy-send
+# aliases["ntfy-send"] = str(Paths.SCRIPTS_DIR / 'ntfy/ntfy.sh')
 
 aliases.update({
     "rebootToMac": "sudo sh -c 'echo 1 | asahi-bless; reboot'",
@@ -147,6 +147,7 @@ else:
     # --------------------------------------------------------
     aliases.update({
         ":q": "exit",
+        ":s": "startx",
         "df": "df -h",
         "free": "free -m",
     })
@@ -179,4 +180,9 @@ else:
         })
         abbrevs["l"] = "exa -al --color=always --group-directories-first --icons"
 
+    # --------------------------------------------------------
+    # Distrobox
+    # --------------------------------------------------------
+    #aliases["aider-box"] = ["distrobox", "enter", "aider-box", "--", "fish"]
+    aliases["aider-box"] = ["distrobox", "enter", "aider-box"]
 

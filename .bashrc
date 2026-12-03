@@ -184,6 +184,15 @@ export VIM="/usr/share/nvim"
 ## alias to git to backup dot files
 alias gitdots='/usr/bin/git --git-dir=$HOME/.git-dotfiles/ --work-tree=$HOME'
 
+# Load custom environment variables
+# if loading from script: source $HOME/scripts/shell_common/load-bash-envs.sh
+if [ -f "$HOME/.shell_env" ]; then
+    set -a
+    source "$HOME/.shell_env"
+    set +a
+fi
+
+
 ##-----------------------------------------------------
 ## synth-shell-greeter.sh
 if [ -f /home/lucifer/.config/synth-shell/synth-shell-greeter.sh ] && [ -n "$( echo $- | grep i )" ]; then

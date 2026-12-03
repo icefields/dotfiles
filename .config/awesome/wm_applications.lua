@@ -25,16 +25,19 @@ local groupLuci4 = "luci4"
 local groupLauncher = "launcher"
 
 local browserCmd = "librewolf"
-local terminalCmd = "kitty"
+local terminalCmd = HomeEnv.TERMINAL_CMD -- or "st" --"kitty --single-instance"
 local editorCmd = terminalCmd .. " -e " .. (os.getenv("EDITOR") or "nvim")
 local modkey = "Mod4"
 
 local homeDir = os.getenv("HOME")
+local appImageDir = homeDir .. "/apps/"
+local komai = require("applications.komai")
+local scratchpad = require("applications.scratchpad")
 
 local browser = {
     command = browserCmd,
     description = "Open browser",
-    group = groupLuci4,
+    group = groupLauncher,
     shell = false,
     keyBinding = {
         key1 = { modkey },
@@ -44,21 +47,11 @@ local browser = {
 local fileBrowser = {
     command = homeDir .. "/scripts/wm_common/start_filemanager.sh",
     description = "Open file browser",
-    group = groupLuci4,
+    group = groupLauncher,
     shell = true,
     keyBinding = {
         key1 = { modkey },
         key2 = "e"
-    }
-}
-local kittyArchDistrobox =  {
-    command = homeDir .. "/scripts/wm_common/start_kitty_distrobox.sh",
-    description = "Open Kitty Terminal in Arch Distrobox container",
-    group = groupLuci4,
-    shell = true,
-    keyBinding = {
-        key1 =  { modkey, },
-        key2 = "c"
     }
 }
 local kittyArchDistroboxIsolated =  {
@@ -70,7 +63,7 @@ local kittyArchDistroboxIsolated =  {
 local androidStudio = {
     command = "android-studio",
     description = "Open Android Studio",
-    group = groupLuci4,
+    group = groupLauncher,
     shell = false,
     keyBinding = {
         key1 =  { modkey },
@@ -110,6 +103,16 @@ local screenshotFull = {
     shell = false,
     keyBinding = {
         key1 = { },
+        key2 = "Print"
+    }
+}
+local screenshotUpload = {
+    command = homeDir .. "/scripts/wm_common/screenshot_extra_features.sh upload",
+    description = "Print entire screen",
+    group = groupLuci4,
+    shell = false,
+    keyBinding = {
+        key1 = { "Shift" },
         key2 = "Print"
     }
 }
@@ -194,7 +197,7 @@ local muteVolume = {
     }
 }
 local brightnessUp = {
-    command = homeDir .. "/scripts/shell_common/brightnessctl.sh --inc",
+    command = homeDir .. "/scripts/wm_common/brightnessctl.sh --inc",
     description = "Increase screen brightness",
     group = groupLuci4,
     shell = false,
@@ -204,7 +207,7 @@ local brightnessUp = {
     }
 }
 local brightnessDown = {
-    command = homeDir .. "/scripts/shell_common/brightnessctl.sh --dec",
+    command = homeDir .. "/scripts/wm_common/brightnessctl.sh --dec",
     description = "Decrease screen brightness",
     group = groupLuci4,
     shell = false,
@@ -264,7 +267,7 @@ local shareMenu = {
     }
 }
 local shareMenuEncrypted = {
-    -- launching with kitty is not a good idea, switch to something more compatible like bash
+    -- launching with terminalCmd is not a good idea, switch to something more compatible like bash
     command = terminalCmd .. " " .. homeDir .. "/scripts/wm_common/launch_share_encrypted.sh",
     description = "Zip, encrypt, get a share link and copy to clipboard",
     group = groupLuci4,
@@ -301,11 +304,20 @@ local resetTor = {
     group = groupLuci4,
     shell = true,
     keyBinding = {
-        key1 =  { modkey },
+        key1 =  { modkey, "Mod1" },
         key2 = "i"
     }
 }
-
+local resetPicom = {
+    command = homeDir .. "/scripts/reset-picom.sh",
+    description = "Reset picom",
+    group = groupLuci4,
+    shell = true,
+    keyBinding = {
+        key1 =  { modkey, "Mod1" },
+        key2 = "p"
+    }
+}
 local placement = {
     centered = "centered",
     bottom_right = "bottom_right",
@@ -345,6 +357,11 @@ local propertiesFloatingCentered = {
 -- add properties to make the application follow defined window rules.
 -- set favourite to true to add the application to the favourite menu.
 local applications = {
+    luci4gtkwindow = {
+        command = { },
+        class = "luci-sixsixsix-wm-gtkwindow", --"Luci4GTKviewer",
+        properties = propertiesFloatingCentered
+    },
     playPauseMedia = {
         command = playPauseMedia
     },
@@ -390,6 +407,9 @@ local applications = {
     screenshotArea = {
         command = screenshotArea
     },
+    screenshotUpload = {
+        command = screenshotUpload
+    },
     dmenu = {
         command = dmenu
     },
@@ -405,16 +425,61 @@ local applications = {
     askOllama =  {
         command = askOllama
     },
+    resetPicom = {
+        command = resetPicom
+    },
     resetTor = {
         command = resetTor
     },
     terminal = {
-        label = "Kitty terminal",
-        class = "kitty",
+        label = "Default Terminal",
+        class = "xterm-256color",
         command = terminal,
+        subGroup = subGroup.terminals,
+        -- icon = icons.kitty,
+        favourite = true
+    },
+    kitty = {
+        label = "Kitty Terminal",
+        class = "kitty",
+        command = {
+            command = "kitty --single-instance",
+            description = "Open Kitty terminal",
+            group = groupLauncher,
+            shell = false,
+        },
         subGroup = subGroup.terminals,
         icon = icons.kitty,
         favourite = true
+    },
+    terminalQuake = {
+        label = "Quake Terminal",
+        class = "stscratch",
+        command = {
+            command = function ()
+                scratchpad.toggleScratch()
+            end,
+            -- command = "kitten quick-access-terminal",
+            description = "Open a Quake-style terminal",
+            group = groupLauncher,
+            shell = false,
+            keyBinding = {
+                key1 = { modkey, "Shift" },
+                key2 = "Return"
+            }
+        },
+        subGroup = subGroup.terminals,
+        properties = {
+            floating = true,
+            --width = 800,
+            --height = 600,
+            maximized_vertical = false,
+            maximized_horizontal = false,
+            maximized = false,
+            windowPlacement = placement.top_left
+        },
+        icon = icons.quake,
+        favourite = false
     },
     editor = {
         label = "NeoVim",
@@ -422,14 +487,6 @@ local applications = {
         command = editor,
         subGroup = { subGroup.terminals, subGroup.documents },
         icon = icons.neoVim,
-        favourite = true
-    },
-    kittyArchDistrobox = {
-        label = "Kitty Arch",
-        class = "kitty",
-        command = kittyArchDistrobox,
-        subGroup = subGroup.terminals,
-        icon = icons.kittyArch,
         favourite = true
     },
     kittyArchDistroboxIsolated = {
@@ -506,6 +563,28 @@ local applications = {
             windowPlacement = placement.centered
         }
     },
+    powerAmpache = {
+        label = "Power Ampache",
+        class = "powerampache.icefields",
+        favourite = true,
+        command = {
+            command = appImageDir .. "PowerAmpache-x86_64.AppImage",
+            description = "Ampache Media Player",
+            group = "",
+            shell = false
+        },
+        subGroup = { subGroup.music, subGroup.multimedia },
+        icon = icons.powerAmpache,
+        properties = {
+            floating = true,
+            width = 1000,
+            height = 800,
+            maximized_vertical = false,
+            maximized_horizontal = false,
+            maximized = false,
+            windowPlacement = placement.centered
+        }
+    },
     vlc = {
         label = "Vlc",
         class = "vlc",
@@ -555,8 +634,12 @@ local applications = {
         command = {
             command = "keepassxc",
             description = "Password manager",
-            group = "",
-            shell = false
+            group = groupLauncher,
+            shell = false,
+            keyBinding = {
+                key1 =  { modkey, },
+                key2 = "v"
+            }
         },
         subGroup = subGroup.utils,
        -- icon = icons.keePass,
@@ -604,10 +687,10 @@ local applications = {
             -- tag = "2",
             -- screen = screen.count(), -- open on secondary screen if present
             -- minimized = true,
-            floating = true,
-            maximized_vertical = false,
-            maximized_horizontal = false,
-            maximized = false,
+            -- floating = true,
+            -- maximized_vertical = false,
+            -- maximized_horizontal = false,
+            maximized = true,
         }
     },
     lxAppearance = {
@@ -628,18 +711,18 @@ local applications = {
             windowPlacement = placement.centered
         }
     },
-    vivaldi = {
-        label = "Vivaldi Browser",
-        class = "Vivaldi-stable",
+    thorium = {
+        label = "Thorium Browser",
+        class = "",
         favourite = true,
         command = {
-            command = "vivaldi",
-            description = "Vivaldi web browser",
+            command = appImageDir .. "Thorium_Browser.AppImage",
+            description = "Thorium (Chromium based) web browser",
             group = "",
             shell = false
         },
         subGroup = subGroup.internet,
-        icon = icons.vivaldi,
+        icon = icons.thoriumBrowser,
         properties = {
             -- tag = "2",
             opacity = 1,
@@ -710,17 +793,47 @@ local applications = {
     nheko = {
         class = "nheko",
         label = "Nheko",
-        favourite = true,
+        favourite = false,
         command = {
-            command = "flatpak run im.nheko.Nheko",
-            description = "Nheko messenger",
-            group = "",
-            shell = false
+            command = "nheko",
+            description = "Nheko Matrix messenger",
+            group = groupLauncher,
+            shell = false,
+            --keyBinding = {
+            --    key1 =  { modkey },
+            --    key2 = "z"
+            --}
         },
         subGroup = subGroup.messaging,
         -- icon = icons.telegram,
         properties = {
-            tag = "8",
+            -- tag = "8",
+            floating = false,
+            width = 1100,
+            height = 800,
+            windowPlacement = placement.centered
+        }
+    },
+    komai = {
+        class = "komai",
+        label = "Komai",
+        favourite = true,
+        command = {
+            command = function ()
+                komai.summon()
+            end,
+            description = "Komai Matrix messenger",
+            group = groupLauncher,
+            shell = false,
+            keyBinding = {
+                key1 =  { modkey },
+                key2 = "z"
+            }
+        },
+        subGroup = subGroup.messaging,
+        icon = icons.komai,
+        properties = {
+            -- tag = "8",
             floating = true,
             width = 1100,
             height = 800,
@@ -833,7 +946,7 @@ local applications = {
         class = "",
         favourite = true,
         command = {
-            command = homeDir .. "/apps/FreeTube.AppImage",
+            command = "freetube",
             description = "Freetube YouTube Invidious client",
             group = "",
             shell = false
@@ -844,7 +957,7 @@ local applications = {
     soulseek = {
         label = "Soulseek",
         class = "",
-        favourite = true,
+        favourite = false,
         command = {
             command = homeDir .. "/apps/Soulseek",
             description = "Soulseek share music",
@@ -857,7 +970,7 @@ local applications = {
     transmission = {
         label = "Transmission",
         class = "",
-        favourite = true,
+        favourite = false,
         command = {
             command = homeDir .. "/apps/Transmission",
             description = "Torrent client",
@@ -870,7 +983,7 @@ local applications = {
     calibre = {
         label = "Calibre",
         class = "",
-        favourite = true,
+        favourite = false,
         command = {
             command = homeDir .. "/apps/Calibre",
             description = "Calibre books",
@@ -885,7 +998,7 @@ local applications = {
         class = "",
         favourite = false,
         command = {
-            command = homeDir .. "/apps/Inkscape.AppImage",
+            command = appImageDir .. "Inkscape.AppImage",
             description = "Inkscape vector image editor",
             group = "",
             shell = false
@@ -911,7 +1024,7 @@ local applications = {
         class = "",
         favourite = true,
         command = {
-            command = homeDir .. "/apps/Gimp.AppImage",
+            command = appImageDir .. "Gimp.AppImage",
             description = "Gimp image editor",
             group = "",
             shell = false
@@ -946,10 +1059,27 @@ local applications = {
         subGroup = subGroup.internet,
         properties = propertiesFloatingCentered
     },
+    luakit = {
+        label = "Luakit",
+        class = "Luakit",
+        favourite = true,
+        command = {
+            command = homeDir .. "/apps/Luakit",
+            description = "Luakit browser",
+            group = groupLauncher,
+            shell = false,
+            keyBinding = {
+                key1 = { modkey, "Shift" },
+                key2 = "b"
+            }
+        },
+        icon = icons.luakit,
+        subGroup = subGroup.internet
+    },
     steam = {
         label = "Steam",
         class = "",
-        favourite = true,
+        favourite = false,
         command = {
             command = "steam",
             description = "Steam gaming",
@@ -1000,7 +1130,7 @@ local applications = {
         -- icon = icons.,
         subGroup = subGroup.multimedia,
         properties = {
-            floating = true, 
+            floating = true,
             -- windowPlacement = placement.centered,
             width = 800,
             height = 800
@@ -1025,7 +1155,7 @@ local applications = {
         class = "Vncviewer",
         favourite = true,
         command = {
-            command = "flatpak run org.tigervnc.vncviewer",
+            command = "vncviewer",
             description = "VNC viewer",
             group = "",
             shell = false
@@ -1034,17 +1164,17 @@ local applications = {
         subGroup = subGroup.internet,
         properties = propertiesFloatingCentered
     },
-    libreOffice = {
-        label = "LibreOffice",
+    gnumeric = {
+        label = "Gnumeric",
         class = "",
         favourite = false,
         command = {
-            command = "libreoffice",
-            description = "LibreOffice office suite",
+            command = "gnumeric",
+            description = "Gnumeric spreadsheet (excel, calc)",
             group = "",
             shell = false
         },
-        -- icon = ,
+        icon = icons.sheets,
         subGroup = subGroup.documents,
     },
     nextcloud = {
@@ -1052,7 +1182,7 @@ local applications = {
         class = "Nextcloud",
         favourite = false,
         command = {
-            command = homeDir .. "/apps/Nextcloud.AppImage",
+            command = appImageDir .. "Nextcloud.AppImage",
             description = "Nextcloud cloud",
             group = "",
             shell = false
@@ -1115,7 +1245,7 @@ local applications = {
     geforcenow = {
         label = "GeForce Now",
         class = "",
-        favourite = true,
+        favourite = false,
         command = {
             command = homeDir .. "/apps/geforcenow-electron.AppImage",
             description = "GeForce Now (Electron application)",
@@ -1156,7 +1286,7 @@ local applications = {
         class = "",
         favourite = true,
         command = {
-            command = homeDir .. "/apps/Picard",
+            command = "picard",
             description = "MusicBrainz Picard, music tagging and organization",
             group = "",
             shell = false
@@ -1166,7 +1296,7 @@ local applications = {
     qtcreator = {
         label = "QtCreator",
         class = "",
-        favourite = true,
+        favourite = false,
         command = {
             command = homeDir .. "/apps/QtCreator",
             description = "QT Creator IDE",
@@ -1207,16 +1337,17 @@ local applications = {
         -- icon = ,
         subGroup = subGroup.multimedia,
     },
-    audacity = {
-        label = "Audacity",
+    tenacity = {
+        label = "Tenacity",
         class = "",
         favourite = false,
         command = {
-            command = homeDir .. "/apps/Audacity.AppImage",
-            description = "Audacity audio editor",
+            command = homeDir .. "/apps/Tenacity.AppImage",
+            description = "Tenacity audio editor",
             group = "",
             shell = false
         },
+        icon = icons.tenacity,
         subGroup = { subGroup.music, subGroup.multimedia }
     },
     digikam = {
