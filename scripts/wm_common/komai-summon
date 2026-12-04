@@ -11,7 +11,7 @@ import traceback
 from pathlib import Path
 
 SOCKET_NAME = "kdsingleapp-cc.etke.komai.instance.native.default"
-APPIMAGE = Path.home() / "scripts/wm_common/start_komai.sh" #"apps/Komai.AppImage"
+APPIMAGE = Path.home() / "apps/Komai.AppImage" #"scripts/wm_common/start_komai.sh" #"apps/Komai.AppImage"
 LOG_FILE = "/tmp/komai.log"
 
 def log(message):
@@ -44,11 +44,24 @@ def main():
         except OSError as e:
             log(f"{type(e).__name__}: {e}\n")
             pass  # stale socket from a crashed instance -> cold start
+    
+    log("\n---------\nkomai STARTING from komain-summon script\n---------\n")
+    with open(LOG_FILE, "a") as mainLog:
+        env = os.environ.copy()
+        env["QSG_RHI_BACKEND"] = "opengl"
 
-    log("\n---------\nkomai STARTED from komain-summon script\n---------\n")
-    subprocess.Popen([APPIMAGE], start_new_session=True,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL)
+        subprocess.Popen(
+            [str(APPIMAGE)],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=mainLog,
+            stderr=subprocess.STDOUT,  # equivalent of 2>&1
+            start_new_session=True,
+        )
+
+    #subprocess.Popen([APPIMAGE], start_new_session=True,
+    #    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+    #    stderr=subprocess.DEVNULL)
 
 if __name__ == "__main__":
     main()

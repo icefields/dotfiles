@@ -10,4 +10,5 @@ else:
     aliases["hermes"] = ['podman', 'exec', '-it', 'hermes', 'hermes']
     aliases["hermesc"] = ['podman', 'exec', '-it', 'hermes-cloud', 'hermes']
     aliases["hermes-logs"] = str(Paths.HOME / 'scripts/ai/hermes-logs.sh')
+    aliases["start-hermesc"] = str(Paths.HOME / 'scripts/ai/start-hermesc.sh')
 
